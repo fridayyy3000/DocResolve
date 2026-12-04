@@ -14,3 +14,6 @@ data/
 # per-server state
 demo/corpora/
 demo/.embedding_cache/
+
+# written by results/make_tables.py and results/make_analysis.py
+results/tables/

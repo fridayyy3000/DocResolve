@@ -1,0 +1,10 @@
+Appended to the user turn when the validator rejects the first JSON (at most one repair call):
+
+feedback = (
+            "\n\nYour previous JSON response was rejected for this reason: "
+            f"{validated['reason']} "
+            "Return the complete corrected JSON only. Every citation quote must be copied "
+            "verbatim from the Content of the passage whose Chunk ID you cite, every "
+            "treatment must be one of the allowed values, and selected_source must be a "
+            "cited filename."
+        )

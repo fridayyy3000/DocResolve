@@ -199,7 +199,7 @@ frameworks.
 | System | FC ↑ | Inc ↓ |
 |---|---|---|
 | **DocResolve** (hybrid, answer-and-flag) | **59.2** | **23.8** |
-| Hybrid RAG (no policy) | 53.9 | 25.0 |
+| Hybrid RAG (no resolution policy) | 53.9 | 25.0 |
 | Vanilla RAG (dense retrieval) | 51.3 | 27.0 |
 | Direct CoT (no retrieval) | 27.3 | 60.0 |
 | LlamaIndex, k=8 | 53.8 | 25.9 |
@@ -210,7 +210,14 @@ On the governed policy pack (30 questions, each with one authoritative document 
 superseded, draft, out-of-scope and copied ones), DocResolve answers 100% correctly against
 56.7% for Hybrid RAG and 70.0% for Vanilla RAG; with the governance signals removed it
 falls to 76.7%, which is what the signals are worth. Full tables, per-cell significance
-tests and the judge-agreement study are in the paper.
+tests and the judge-agreement study are in the paper and under `results/`.
+
+## Prompts and results
+
+Everything behind the paper's tables is in the repository:
+
+- [`prompts/`](https://github.com/fridayyy3000/DocResolve/tree/main/prompts) has every system prompt verbatim, the user turn, the repair turn, the judge prompt and a self-contained judge script.
+- [`results/`](https://github.com/fridayyy3000/DocResolve/tree/main/results) has per-item outputs and judge labels for every row, the policy-pack runs, the dev split and the scripts that regenerate the tables.
 
 ## Repository layout
 
@@ -223,6 +230,8 @@ demo/                  FastAPI server and browser UI
   pipeline/            the harness copy of the pipeline plus corpus store and evidence locator
   static/              the UI (plain HTML, CSS, JS)
 policy_pack/           the governed policy pack: 30 questions, 360 documents, manifest
+prompts/               every prompt verbatim, the judge prompt and the judge script
+results/               per-item outputs and judge labels for every table row, table scripts
 docs/                  project website (GitHub Pages)
 .env.example           every variable the CLI and the demo read
 ```
@@ -231,5 +240,6 @@ docs/                  project website (GitHub Pages)
 
 Code is MIT. The policy pack is synthetic (fictional companies and policies) and released
 under the same licence. RAMDocs (MIT) and CONFLICTS (Apache-2.0) are downloaded from their
-original hosts by `demo/fetch_benchmarks.py` and keep their own licences; they are not
-redistributed here.
+original hosts by `demo/fetch_benchmarks.py` and keep their own licences; the benchmark
+files are not redistributed here, though the result files under `results/` carry the
+questions and gold answers of the evaluated items.
