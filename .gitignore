@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+.DS_Store
+# never commit keys
+.env
+demo/.env
+# downloaded benchmarks (fetched from their original hosts by demo/fetch_benchmarks.py)
+data/
+# per-server state
+demo/corpora/
+demo/.embedding_cache/

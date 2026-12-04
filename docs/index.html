@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DocResolve: Conflict-Aware Question Answering that Answers and Flags the Dissent</title>
+    <meta
+      name="description"
+      content="DocResolve answers questions over documents that disagree: it commits to one answer under a stated resolution order, flags the dissent, and cites every claim as a verbatim quote you can open in the original file."
+    />
+    <meta property="og:title" content="DocResolve: Conflict-Aware Question Answering that Answers and Flags the Dissent" />
+    <meta
+      property="og:description"
+      content="Project page for DocResolve, a system demonstration of conflict-aware retrieval-augmented question answering with inspectable evidence and reviewer overrides."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=3" />
+  </head>
+  <body>
+    <div class="app-topbar" aria-hidden="true">
+      <div class="app-mark">D</div>
+      <div>
+        <strong>DocResolve</strong>
+        <span>Conflict-Aware Question Answering</span>
+      </div>
+    </div>
+
+    <main id="top">
+      <section class="paper-hero">
+        <div class="shell paper-hero-inner">
+          <h1>DocResolve</h1>
+          <p class="paper-subtitle">
+            Conflict-Aware Question Answering that Answers and Flags the Dissent
+          </p>
+
+          <p class="authors" aria-label="Authors">
+            <span>Gaurav Najpande</span>,
+            <span>Vivek Gupta</span>
+          </p>
+          <p class="affiliation" aria-label="Affiliation">
+            <img src="images/asu_pitchfork.png" alt="" aria-hidden="true" width="10" height="20" style="height:1.25em;width:auto;vertical-align:-0.2em" />
+            Arizona State University
+          </p>
+
+          <div class="paper-actions" aria-label="Project links">
+            <a href="https://github.com/fridayyy3000/DocResolve">Code</a>
+            <a href="https://pypi.org/project/docresolve/">PyPI</a>
+            <a href="https://example.org/docresolve-video">Video</a>
+          </div>
+
+          <pre class="hero-install" aria-label="Install command">pip install docresolve</pre>
+
+          <figure class="overview-visual" aria-label="DocResolve demo walkthrough">
+            <img
+              src="images/demo.gif"
+              alt="Animated walkthrough of the DocResolve demo: workspace, twelve uploaded documents, question, result card, status override, re-evaluated answer"
+            />
+            <figcaption>
+              Twelve documents answer one question with five different numbers. DocResolve commits to the active
+              bulletin, flags the four that disagree, and re-evaluates when the reviewer marks the bulletin superseded.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section shell" id="method">
+        <div class="section-heading">
+          <p class="eyebrow">System Overview</p>
+          <h2>Built for documents that disagree</h2>
+          <p>
+            Plain RAG follows the most repeated value, which is how superseded and copied documents beat the one
+            authoritative source. Refuse-on-conflict systems abstain on exactly the questions people ask. DocResolve
+            does neither: it commits, flags, and lets a reviewer check and overrule it.
+          </p>
+        </div>
+
+        <div class="workflow">
+          <article>
+            <span class="step-number">01</span>
+            <h3>Find the candidates</h3>
+            <p>BM25 and dense retrieval fused by reciprocal rank, then reranked with the status, authority and scope each document states about itself.</p>
+          </article>
+          <article>
+            <span class="step-number">02</span>
+            <h3>Read off each claim</h3>
+            <p>The value every passage asserts is extracted; duplicates collapse so that each competing value survives into the evidence set.</p>
+          </article>
+          <article>
+            <span class="step-number">03</span>
+            <h3>Answer, and say why</h3>
+            <p>One committed answer under a stated order: governance first, then corroboration counted in distinct documents, then consistency. The rejected value is named as rejected.</p>
+          </article>
+          <article>
+            <span class="step-number">04</span>
+            <h3>Check the receipts</h3>
+            <p>Every citation must be a retrieved chunk and a verbatim quote, and the answer must not carry a rejected value. One repair, then salvage.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section results-band" id="pipeline">
+        <div class="shell">
+          <div class="section-heading">
+            <p class="eyebrow">How It Works</p>
+            <h2>How DocResolve decides, end to end</h2>
+            <p>
+              The documents with their governance cues on the left, the four stages in the middle, and the review card
+              on the right, where a person checks the call and can overrule it. Every number in the paper ran this same path.
+            </p>
+          </div>
+          <figure class="wide-figure">
+            <img src="images/pipeline.png?v=2" alt="DocResolve pipeline: find the candidates with hybrid retrieval and governance-aware reranking, read off each claim and keep every competing value, answer under the resolution order and say why, then check every quote against the retrieved text" />
+          </figure>
+        </div>
+      </section>
+
+      <section class="section shell" id="interface">
+        <div class="section-heading">
+          <p class="eyebrow">Inspectable Evidence</p>
+          <h2>Every claim opens at the sentence it came from</h2>
+          <p>
+            The result card shows the committed answer, the competing values with the number of documents behind each,
+            and the treatment of every cited source. The reader highlights the quoted sentence in the original PDF, Word or
+            text file.
+          </p>
+        </div>
+        <div class="screens">
+          <figure class="figure-frame">
+            <img src="images/fig_result_card.png" alt="DocResolve result card with the committed answer, the corroboration strip and the governing and conflicting citations" />
+            <figcaption>Result card: decision, answer, corroboration strip, governing and conflicting evidence.</figcaption>
+          </figure>
+          <figure class="figure-frame">
+            <img src="images/fig_reader.png" alt="DocResolve reader pane with the cited sentence highlighted in the original document" />
+            <figcaption>Reader: the cited sentence highlighted in the original file, with status and type overrides beside it.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section case-section" id="example">
+        <div class="shell">
+          <div class="section-heading">
+            <p class="eyebrow">Worked Example</p>
+            <h2>What is the maximum defect rate for Q4-certified suppliers?</h2>
+            <p>
+              One active bulletin says 0.72%. Four other documents, among them a superseded standard, a draft and an FAQ,
+              say 1.00%. Three more say 1.25%, 0.50% and 0.85%.
+            </p>
+          </div>
+          <div class="before-after">
+            <article class="dialogue-card">
+              <span class="turn-label">Before the override</span>
+              <strong class="value">0.72%</strong>
+              <h3>The bulletin wins</h3>
+              <p>
+                Governance comes first: the only active and authoritative document sets the value. The answer names
+                1.00% as the rejected value and lists the four documents that carry it, each with its verbatim quote.
+              </p>
+            </article>
+            <article class="dialogue-card after">
+              <span class="turn-label">After marking the bulletin superseded</span>
+              <strong class="value">1.00%</strong>
+              <h3>Corroboration takes over</h3>
+              <p>
+                With no active authority left, the value held by the most distinct documents governs. The card says so,
+                flags the 0.72% bulletin as superseded, and the audit record keeps both runs.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell centered-section" id="results">
+        <div class="section-heading">
+          <p class="eyebrow">Main Results</p>
+          <h2>More fully correct answers, fewer incorrect ones</h2>
+          <p>
+            Fully correct (FC) and incorrect (Inc) answer rates judged by an LLM judge, mean over three generators on the
+            RAMDocs test set and CONFLICTS. Controls share DocResolve's retriever and generator and drop the policy.
+          </p>
+        </div>
+        <div class="results-layout single">
+          <div class="result-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>System</th>
+                  <th>FC ↑</th>
+                  <th>Inc ↓</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight"><td>DocResolve (hybrid, answer-and-flag)</td><td>59.2</td><td>23.8</td></tr>
+                <tr><td>Hybrid RAG</td><td>53.9</td><td>25.0</td></tr>
+                <tr><td>Vanilla RAG (dense)</td><td>51.3</td><td>27.0</td></tr>
+                <tr><td>Direct CoT (no retrieval)</td><td>27.3</td><td>60.0</td></tr>
+                <tr><td>LlamaIndex, k=8</td><td>53.8</td><td>25.9</td></tr>
+                <tr><td>LlamaIndex, k=2</td><td>38.2</td><td>36.9</td></tr>
+                <tr><td>Rankify</td><td>53.4</td><td>27.2</td></tr>
+              </tbody>
+            </table>
+            <p class="table-note">
+              Mean of six cells (two benchmarks, three generators). On the governed policy pack DocResolve answers
+              100% of questions correctly, against 56.7% for Hybrid RAG and 70.0% for Vanilla RAG; removing the
+              governance signals drops it to 76.7%.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section results-band" id="install">
+        <div class="shell">
+          <div class="section-heading">
+            <p class="eyebrow">Use It</p>
+            <h2>Your documents, your key or your model</h2>
+            <p>
+              Embeddings run locally. Generation goes to any OpenAI-compatible endpoint, so you bring either an API key
+              for a hosted model or a server running on your own machine. Nothing is bundled and no key is shipped.
+            </p>
+          </div>
+          <div class="install-grid">
+            <div class="install-card">
+              <h3>Command line</h3>
+              <p>Ask one question over a folder of .md, .txt, .pdf and .docx files. The bundled policy pack reproduces the demo: twelve documents disagree, the bulletin wins, the answer is 0.72%.</p>
+<pre class="code">pip install docresolve
+git clone https://github.com/fridayyy3000/DocResolve
+export NVIDIA_API_KEY=...            # or OPENAI_API_KEY
+docresolve ask --docs DocResolve/policy_pack \
+  "Which defect-rate limit applies to Q4-certified suppliers?"</pre>
+            </div>
+            <div class="install-card">
+              <h3>A model on your machine</h3>
+              <p>Point the base URL at vLLM, Ollama or llama.cpp. No key needed.</p>
+<pre class="code">export DOCRESOLVE_BASE_URL=http://localhost:11434/v1
+export NEMOTRON_MODEL=qwen3:32b
+docresolve ask --docs ./my_policies "..."</pre>
+            </div>
+            <div class="install-card">
+              <h3>Python</h3>
+              <p>The pipeline exactly as evaluated, with the ablations as arguments.</p>
+<pre class="code">from docresolve import load_folder, build_pipeline
+pipe = build_pipeline(load_folder("./my_policies"))
+r = pipe.query("Which defect-rate limit applies ...?")
+r["decision"], r["answer"], r["citations"]</pre>
+            </div>
+            <div class="install-card">
+              <h3>The browser demo</h3>
+              <p>Workspaces, uploads, the result card, the reader, overrides and the audit record.</p>
+<pre class="code">git clone https://github.com/fridayyy3000/DocResolve
+cd DocResolve && pip install -e ".[server]" -r demo/requirements.txt
+python -m uvicorn main:app --app-dir demo --port 8000
+# open http://localhost:8000/app</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="dataset">
+        <div class="section-heading">
+          <p class="eyebrow">Evaluation</p>
+          <h2>Two public conflict benchmarks and a governed policy pack</h2>
+        </div>
+        <div class="dataset-grid">
+          <div class="stat-block">
+            <strong>758</strong>
+            <span>benchmark questions (RAMDocs 400, CONFLICTS 358)</span>
+          </div>
+          <div class="stat-block">
+            <strong>30</strong>
+            <span>governed questions over 360 policy documents</span>
+          </div>
+          <div class="stat-block">
+            <strong>3</strong>
+            <span>generators, every system on each</span>
+          </div>
+          <div class="stat-block">
+            <strong>6</strong>
+            <span>baselines: controls and off-the-shelf frameworks</span>
+          </div>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Code and demo: <a href="https://github.com/fridayyy3000/DocResolve">github.com/fridayyy3000/DocResolve</a> · MIT licence.
+        RAMDocs (MIT) and CONFLICTS (Apache-2.0) are downloaded from their original hosts and keep their own licences.
+      </p>
+    </main>
+  </body>
+</html>
