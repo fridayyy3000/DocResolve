@@ -152,19 +152,23 @@ python -m uvicorn main:app --app-dir demo --port 8000
 
 Open http://localhost:8000/app. Create a workspace, drop in files or a whole folder, ask.
 The server ships with the paper's governed policy pack ([`policy_pack/`](https://github.com/fridayyy3000/DocResolve/tree/main/policy_pack/),
-30 questions over 360 documents) and can load any question of the RAMDocs and CONFLICTS
-benchmarks once they are downloaded from their original hosts:
+30 questions over 360 documents). On first start it also downloads the RAMDocs (MIT) and
+CONFLICTS (Apache-2.0) benchmark files from their original hosts into `data/external/`
+(about 50 MB, a minute or two), after which the picker loads any of their questions in one
+click. Set `DOCRESOLVE_FETCH_BENCHMARKS=0` to skip that, or fetch them yourself:
 
 ```bash
-python demo/fetch_benchmarks.py      # RAMDocs (MIT) and CONFLICTS (Apache-2.0) into data/external/
+python demo/fetch_benchmarks.py
 ```
 
 | Result card | Reader with the cited sentence highlighted |
 |---|---|
 | ![Result card](https://raw.githubusercontent.com/fridayyy3000/DocResolve/main/docs/images/fig_result_card.png) | ![Reader](https://raw.githubusercontent.com/fridayyy3000/DocResolve/main/docs/images/fig_reader.png) |
 
-The server-side folder connector (index a folder path typed in the UI) is off by default.
-Enable it with `DOCRESOLVE_ALLOWED_ROOTS=/path/that/may/be/indexed`. Offline tests:
+Instead of uploading, a folder path typed in the UI is indexed in place. By default only
+folders inside the checkout qualify, so the policy pack's path works out of the box. Widen
+that with `DOCRESOLVE_ALLOWED_ROOTS=/path/that/may/be/indexed` (comma-separated), or set it
+to `off` on a shared server. Offline tests:
 
 ```bash
 python -m pytest -q demo/test_inspectable_evidence.py

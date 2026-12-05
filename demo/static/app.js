@@ -168,6 +168,7 @@
         el.folderSourceHint.textContent = roots.length
           ? `PDF, Word, text and Markdown files under ${roots.join(", ")}. Hidden files and links are skipped.`
           : "PDF, Word, text and Markdown files. Hidden files and links are skipped.";
+        if (roots.length && el.folderPathInput) el.folderPathInput.placeholder = `${roots[0]}/policy_pack`;
       }
     } catch (error) {
       /* the workspace works without the health call */
@@ -448,19 +449,59 @@
     } catch (error) {
       bench.list = [];
     }
-    el.benchSelect.replaceChildren();
-    bench.list.forEach((b) => {
-      const opt = document.createElement("option");
-      opt.value = b.id;
-      opt.textContent = b.available ? `${b.name} · ${b.count} questions` : `${b.name} · not installed`;
-      opt.disabled = !b.available;
-      el.benchSelect.appendChild(opt);
-    });
+    renderBenchOptions();
     const first = bench.list.find((b) => b.available);
     bench.selected = first ? first.id : null;
     if (bench.selected) el.benchSelect.value = bench.selected;
     renderBenchTypes();
     await searchBenchmark();
+    scheduleBenchRefresh();
+  }
+
+  function benchLabel(b) {
+    if (b.available) return `${b.name} · ${b.count} questions`;
+    if (b.fetching) return `${b.name} · downloading…`;
+    if (b.fetch_error) return `${b.name} · download failed`;
+    return `${b.name} · not installed`;
+  }
+
+  function renderBenchOptions() {
+    el.benchSelect.replaceChildren();
+    bench.list.forEach((b) => {
+      const opt = document.createElement("option");
+      opt.value = b.id;
+      opt.textContent = benchLabel(b);
+      opt.disabled = !b.available;
+      el.benchSelect.appendChild(opt);
+    });
+    if (bench.selected) el.benchSelect.value = bench.selected;
+  }
+
+  // While the server is still downloading a benchmark, poll until the picker is complete.
+  // Only the option labels change; a selection the user already made is left alone.
+  function scheduleBenchRefresh() {
+    if (!bench.list.some((b) => b.fetching)) return;
+    setTimeout(async () => {
+      try {
+        const data = await apiFetch("/demo/benchmarks");
+        bench.list = data.benchmarks || [];
+      } catch (error) {
+        return;
+      }
+      renderBenchOptions();
+      if (!bench.selected) {
+        const first = bench.list.find((b) => b.available);
+        if (first) {
+          bench.selected = first.id;
+          el.benchSelect.value = first.id;
+          renderBenchTypes();
+          await searchBenchmark();
+        } else {
+          await searchBenchmark();
+        }
+      }
+      scheduleBenchRefresh();
+    }, 4000);
   }
 
   function currentBench() {
@@ -487,7 +528,14 @@
     const b = currentBench();
     el.benchList.replaceChildren();
     if (!b) {
-      el.benchMeta.textContent = "No benchmark is installed on this server. See fetch_benchmarks.py in the repository.";
+      if (bench.list.some((b) => b.fetching)) {
+        el.benchMeta.textContent = "Downloading RAMDocs and CONFLICTS from their original hosts (about 50 MB). The picker fills in as each one arrives.";
+      } else if (bench.list.some((b) => b.fetch_error)) {
+        const failed = bench.list.filter((b) => b.fetch_error).map((b) => `${b.name}: ${b.fetch_error}`).join("; ");
+        el.benchMeta.textContent = `The server could not download the benchmarks (${failed}). Run demo/fetch_benchmarks.py when online, then restart.`;
+      } else {
+        el.benchMeta.textContent = "No benchmark is installed on this server. Run demo/fetch_benchmarks.py in the repository, then restart.";
+      }
       return;
     }
     const params = new URLSearchParams({ q: el.benchSearch.value.trim(), conflict_type: el.benchType.value || "", limit: "25" });

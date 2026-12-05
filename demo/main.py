@@ -107,8 +107,14 @@ MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
 # Server-side folder connector: a folder path typed in the UI is indexed in place.
 # It must sit under one of these roots (comma-separated), e.g. DOCRESOLVE_ALLOWED_ROOTS=~/Documents.
-# Disabled by default: the public release only indexes what is uploaded or bundled.
-_ROOTS_ENV = os.getenv("DOCRESOLVE_ALLOWED_ROOTS", os.getenv("DOCUINSIGHT_ALLOWED_ROOTS", ""))
+# Default: the repository checkout itself (so policy_pack/ and anything placed in the
+# checkout can be indexed by path). DOCRESOLVE_ALLOWED_ROOTS=off disables the connector.
+REPO_ROOT = os.path.dirname(BASE_DIR)
+_ROOTS_ENV = os.getenv("DOCRESOLVE_ALLOWED_ROOTS", os.getenv("DOCUINSIGHT_ALLOWED_ROOTS"))
+if _ROOTS_ENV is None:
+    _ROOTS_ENV = REPO_ROOT if REPO_ROOT != os.path.sep else ""   # a container layout has no checkout
+elif _ROOTS_ENV.strip().lower() in ("off", "none", "0", "false"):
+    _ROOTS_ENV = ""
 ALLOWED_SOURCE_ROOTS = [
     os.path.realpath(os.path.expanduser(root.strip()))
     for root in _ROOTS_ENV.split(",") if root.strip()
@@ -121,7 +127,48 @@ DEMO_DOCUMENTS_DIR = os.getenv("GOVRAG_DEMO_DOCUMENTS_DIR") or _PACK_DIR
 BENCHMARK_DIR = os.getenv("DOCRESOLVE_BENCHMARK_DIR") or os.path.join(os.path.dirname(BASE_DIR), "data", "external")
 from demo_benchmarks import BENCHMARKS, BenchmarkRegistry  # noqa: E402
 benchmark_registry = BenchmarkRegistry(BENCHMARK_DIR, _PACK_DIR)
-threading.Thread(target=lambda: [benchmark_registry.items(b) for b in ("ramdocs", "conflicts") if benchmark_registry.available(b)], name="benchmark-warmup", daemon=True).start()
+# Missing benchmark files are fetched from their original hosts on first start (about 50 MB),
+# so a fresh checkout has a working picker. DOCRESOLVE_FETCH_BENCHMARKS=0 turns this off.
+benchmark_fetch_state: Dict[str, str] = {}   # bench id -> "fetching" | "error: ..."
+_FETCH_BENCHMARKS = os.getenv("DOCRESOLVE_FETCH_BENCHMARKS", "1").strip().lower() not in ("0", "false", "off", "no")
+
+
+def _fetch_missing_benchmarks() -> None:
+    import fetch_benchmarks  # same folder; also used stand-alone
+    for bench in ("ramdocs", "conflicts"):
+        if benchmark_registry.available(bench):
+            continue
+        benchmark_fetch_state[bench] = "fetching"
+        try:
+            for rel, url in fetch_benchmarks.FILES:
+                if not rel.startswith(bench + "/"):
+                    continue
+                target = os.path.join(BENCHMARK_DIR, rel)
+                if os.path.exists(target):
+                    continue
+                print(f"[benchmarks] downloading {rel} from {url}", flush=True)
+                try:
+                    fetch_benchmarks.fetch(url, target)
+                except Exception as exc:
+                    if rel.endswith("LICENSE"):   # the licence text is a courtesy copy; the data file decides
+                        print(f"[benchmarks] licence file for {bench} not fetched: {exc}", flush=True)
+                        continue
+                    raise
+            benchmark_fetch_state.pop(bench, None)
+        except Exception as exc:  # offline or blocked: the picker says so, the rest of the demo works
+            benchmark_fetch_state[bench] = f"error: {exc}"
+            print(f"[benchmarks] could not download {bench}: {exc}", flush=True)
+
+
+def _benchmark_warmup() -> None:
+    if _FETCH_BENCHMARKS:
+        _fetch_missing_benchmarks()
+    for bench in ("ramdocs", "conflicts"):
+        if benchmark_registry.available(bench):
+            benchmark_registry.items(bench)
+
+
+threading.Thread(target=_benchmark_warmup, name="benchmark-warmup", daemon=True).start()
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 GOVRAG_BUCKET = os.getenv("GOVRAG_BUCKET", "").strip() or None
 PERSISTED_INDEX_FORMAT_VERSION = 3
@@ -1654,7 +1701,14 @@ def _benchmark_or_404(bench: str):
 
 @app.get("/demo/benchmarks")
 def list_benchmarks():
-    return {"benchmarks": benchmark_registry.describe()}
+    entries = benchmark_registry.describe()
+    for entry in entries:
+        state = benchmark_fetch_state.get(entry["id"])
+        if state and not entry.get("available"):
+            entry["fetching"] = state == "fetching"
+            if state.startswith("error"):
+                entry["fetch_error"] = state[len("error: "):]
+    return {"benchmarks": entries}
 
 
 @app.get("/demo/benchmarks/{bench}/items")

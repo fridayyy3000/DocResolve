@@ -25,7 +25,7 @@ DEFAULT_DEST = os.path.join(os.path.dirname(HERE), "data", "external")
 
 FILES = [
     ("ramdocs/RAMDocs_test.jsonl", "https://huggingface.co/datasets/HanNight/RAMDocs/resolve/main/RAMDocs_test.jsonl"),
-    ("ramdocs/LICENSE", "https://huggingface.co/datasets/HanNight/RAMDocs/resolve/main/LICENSE"),
+    ("ramdocs/LICENSE", "https://raw.githubusercontent.com/HanNight/RAMDocs/main/LICENSE"),
     ("conflicts/conflicts.jsonl", "https://raw.githubusercontent.com/google-research-datasets/rag_conflicts/main/conflicts.jsonl"),
     ("conflicts/LICENSE", "https://raw.githubusercontent.com/google-research-datasets/rag_conflicts/main/LICENSE"),
 ]
