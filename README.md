@@ -14,7 +14,7 @@ By Gaurav Najpande and Vivek Gupta.
 
 ![DocResolve demo: load twelve disagreeing documents, get a committed answer with the dissent flagged, mark the governing bulletin superseded, and watch the answer re-evaluate](https://raw.githubusercontent.com/fridayyy3000/DocResolve/main/assets/demo.gif)
 
-Plain RAG follows the most repeated value, which is how superseded and copied documents
+Vanilla RAG follows the most repeated value, which is how superseded and copied documents
 beat the one authoritative source. Refuse-on-conflict systems abstain on exactly the
 questions people ask. DocResolve does neither. Governance signals come first (status,
 authority, scope), then corroboration counted in distinct documents, then consistency.
