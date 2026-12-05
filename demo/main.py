@@ -799,6 +799,34 @@ def build_resolution(result: dict, candidates: List[dict], citations: List[dict]
     cited_committed = [e for e in corroboration if e.committed]
     cited_other = [e for e in corroboration if not e.committed]
 
+    # Non-numeric disagreements (a name, a title, a place) leave by_claim empty, because the
+    # claim extractor only reads numeric values. Count distinct documents by citation role
+    # instead: the committed value is backed by the governing and supporting citations, the
+    # rejected value(s) by the dissenting ones. The model's own rejected_values name the latter.
+    if dissent and (not cited_committed or not cited_other):
+        def _docs(cits):
+            names, ids = [], []
+            for c in cits:
+                doc_id = str(c.get("document_id") or c.get("filename") or "")
+                if doc_id and doc_id not in ids:
+                    ids.append(doc_id)
+                    names.append(filename_map.get(c.get("filename", ""), c.get("filename", "")))
+            return names, ids
+        sup_names, sup_ids = _docs([c for c in citations if c.get("treatment") in ("governing", "supporting")])
+        dis_names, dis_ids = _docs(dissent)
+        rejected = [str(v) for v in (result.get("rejected_values") or []) if str(v).strip()]
+        fallback = []
+        if committed and sup_ids and not cited_committed:
+            fallback.append(CorroborationEntry(value=", ".join(committed), documents=sup_names, document_ids=sup_ids,
+                                               count=len(sup_ids), committed=True))
+        if dis_ids and not cited_other:
+            fallback.append(CorroborationEntry(value=", ".join(rejected) if rejected else "another value",
+                                               documents=dis_names, document_ids=dis_ids, count=len(dis_ids), committed=False))
+        if fallback:
+            corroboration = sorted(corroboration + fallback, key=lambda e: (not e.committed, -e.count, e.value))
+            cited_committed = [e for e in corroboration if e.committed]
+            cited_other = [e for e in corroboration if not e.committed]
+
     if decision == "unresolved_conflict":
         rule, summary = "tie", "Competing values are equally supported; the system did not choose."
     elif decision in ("insufficient_evidence", "needs_information"):
