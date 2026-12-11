@@ -24,7 +24,7 @@ classifiers = [
   "Topic :: Text Processing :: Indexing",
 ]
 dependencies = [
-  "numpy>=1.26,<2",
+  "numpy>=1.26,<3",
   "sentence-transformers>=3.0",
   "openai>=1.40",
   "rank-bm25>=0.2.2",
