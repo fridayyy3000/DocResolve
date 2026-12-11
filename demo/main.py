@@ -834,9 +834,7 @@ def build_resolution(result: dict, candidates: List[dict], citations: List[dict]
     elif not result.get("conflict_detected") and not dissent:
         rule = "single_source" if len({c.get("document_id") for c in citations}) <= 1 else "consistency"
         summary = "The cited evidence agrees." if rule == "consistency" else "Answered from one source; no disagreement found."
-    elif "superseded" in treatments or any(
-        (c.get("status") or "").startswith("active") for c in candidates if c.get("filename") in {g.get("filename") for g in governing}
-    ):
+    elif "superseded" in treatments or _outranks(governing, dissent, candidates):
         rule, summary = "governance", "An active or authoritative document outranks the dissenting one."
     elif cited_committed and cited_other and max(e.count for e in cited_committed) > max(e.count for e in cited_other):
         top, other = max(e.count for e in cited_committed), max(e.count for e in cited_other)
@@ -845,6 +843,27 @@ def build_resolution(result: dict, candidates: List[dict], citations: List[dict]
         rule, summary = "consistency", "The committed value is the one consistent with the surrounding evidence; the dissent is flagged."
 
     return ResolutionInfo(rule=rule, summary=summary, committed_values=committed, corroboration=corroboration)
+
+
+def _status_rank(status: Optional[str]) -> int:
+    status = (status or "").lower()
+    if status.startswith("active_authoritative"):
+        return 2
+    if status.startswith("active"):
+        return 1
+    return 0
+
+
+def _outranks(governing, dissent, candidates) -> bool:
+    """Governance decides only when the governing document's status is strictly above
+    every dissenting document's. Two active documents that disagree are a corroboration
+    or consistency question, not a governance one."""
+    if not governing or not dissent:
+        return False
+    status_of = {c.get("filename"): c.get("status") for c in candidates}
+    gov = max(_status_rank(status_of.get(c.get("filename"))) for c in governing)
+    dis = max(_status_rank(status_of.get(c.get("filename"))) for c in dissent)
+    return gov >= 1 and gov > dis
 
 
 def format_result(question: str, result: dict, top_k: int = 8, filename_map: Optional[Dict[str, str]] = None,
