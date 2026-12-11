@@ -31,11 +31,23 @@ FILES = [
 ]
 
 
+def _ssl_context():
+    """Use certifi's CA bundle when it is installed (it comes with requests and httpx).
+    A python.org build of Python on macOS ships without system certificates, so plain
+    urllib fails every https download with CERTIFICATE_VERIFY_FAILED."""
+    try:
+        import certifi
+        import ssl
+    except ImportError:
+        return None
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def fetch(url: str, path: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".part"
     req = urllib.request.Request(url, headers={"User-Agent": "docresolve-fetch-benchmarks"})
-    with urllib.request.urlopen(req, timeout=120) as resp, open(tmp, "wb") as out:
+    with urllib.request.urlopen(req, timeout=120, context=_ssl_context()) as resp, open(tmp, "wb") as out:
         total = 0
         while True:
             chunk = resp.read(1 << 20)

@@ -1046,7 +1046,7 @@ async def health():
 
 
 @app.post("/demo_query", response_model=QueryResponse)
-async def demo_query(request: QueryRequest):
+def demo_query(request: QueryRequest):
     try:
         return run_demo_query(request)
     except HTTPException:
@@ -1061,7 +1061,7 @@ async def demo_query(request: QueryRequest):
 # ============================================================
 
 @app.post("/query", response_model=QueryResponse)
-async def query(request: QueryRequest, x_api_key: Optional[str] = Header(default=None)):
+def query(request: QueryRequest, x_api_key: Optional[str] = Header(default=None)):
     require_api_key(x_api_key)
     try:
         return run_demo_query(request)
@@ -1073,7 +1073,7 @@ async def query(request: QueryRequest, x_api_key: Optional[str] = Header(default
 
 
 @app.post("/batch_query")
-async def batch_query(
+def batch_query(
     questions: List[str],
     project_id: str = "your-gcp-project",
     region: str = "us-central1",
@@ -1343,7 +1343,7 @@ async def delete_document(corpus_id: str, document_id: str, x_api_key: Optional[
 
 
 @app.post("/corpora/{corpus_id}/index")
-async def index_corpus(
+def index_corpus(
     corpus_id: str,
     payload: CorpusIndexRequest,
     x_api_key: Optional[str] = Header(default=None),
@@ -1371,7 +1371,7 @@ async def index_corpus(
 
 
 @app.post("/corpora/{corpus_id}/query", response_model=CorpusQueryResponse)
-async def query_corpus(
+def query_corpus(
     corpus_id: str,
     request: QueryRequest,
     x_api_key: Optional[str] = Header(default=None),
@@ -1603,7 +1603,7 @@ def index_server_folder(
 
 
 @app.post("/corpora/{corpus_id}/sources/folder")
-async def add_folder_source(
+def add_folder_source(
     corpus_id: str,
     payload: FolderSourceRequest,
     x_api_key: Optional[str] = Header(default=None),
@@ -1619,7 +1619,7 @@ async def add_folder_source(
 
 
 @app.post("/demo/corpora/{corpus_id}/sources/folder")
-async def add_demo_folder_source(corpus_id: str, payload: FolderSourceRequest, http_request: Request):
+def add_demo_folder_source(corpus_id: str, payload: FolderSourceRequest, http_request: Request):
     enforce_demo_rate_limit(http_request)
     get_demo_corpus_or_404(corpus_id)
     try:
@@ -1794,7 +1794,7 @@ def load_benchmark_item(corpus_id: str, payload: LoadBenchmarkRequest, http_requ
 
 
 @app.post("/demo/corpora/{corpus_id}/load_example")
-async def load_example_dataset(corpus_id: str, http_request: Request):
+def load_example_dataset(corpus_id: str, http_request: Request):
     enforce_demo_rate_limit(http_request)
     get_demo_corpus_or_404(corpus_id)
 
@@ -1954,7 +1954,7 @@ async def delete_demo_corpus(corpus_id: str, http_request: Request):
 
 
 @app.post("/demo/corpora/{corpus_id}/query", response_model=CorpusQueryResponse)
-async def query_demo_corpus(
+def query_demo_corpus(
     corpus_id: str,
     payload: DemoQueryRequest,
     http_request: Request,

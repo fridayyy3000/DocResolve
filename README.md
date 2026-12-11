@@ -34,8 +34,10 @@ pip install git+https://github.com/fridayyy3000/DocResolve
 ```
 
 Then ask the bundled policy pack the question from the demo. The pack ships in this
-repository, so clone it for the documents, put your key in the environment (the next
-section covers keys and local models) and run:
+repository, so clone it for the documents. Generation needs one OpenAI-compatible chat
+endpoint. The default is the NVIDIA API catalogue, read from `NVIDIA_API_KEY`. For any
+other provider set `OPENAI_API_KEY` plus `DOCRESOLVE_BASE_URL` and `NEMOTRON_MODEL`. A
+local model needs only the base URL and the model name (the next section has the exact lines).
 
 ```bash
 git clone https://github.com/fridayyy3000/DocResolve
@@ -146,9 +148,12 @@ in [`demo/`](https://github.com/fridayyy3000/DocResolve/tree/main/demo/).
 ```bash
 git clone https://github.com/fridayyy3000/DocResolve && cd DocResolve
 pip install -e ".[server]" -r demo/requirements.txt
-cp .env.example demo/.env            # then fill in a key, or a local base URL
+cp .env.example demo/.env            # then put your key after NVIDIA_API_KEY=, or set a local base URL
 python -m uvicorn main:app --app-dir demo --port 8000
 ```
+
+A fresh virtual environment is the safest place for the install (`python -m venv .venv`,
+then activate it). The server reads `demo/.env` on start, so there is nothing to export.
 
 Open http://localhost:8000/app. Create a workspace, drop in files or a whole folder, ask.
 The server ships with the paper's governed policy pack ([`policy_pack/`](https://github.com/fridayyy3000/DocResolve/tree/main/policy_pack/),
@@ -168,9 +173,10 @@ python demo/fetch_benchmarks.py
 Instead of uploading, a folder path typed in the UI is indexed in place. By default only
 folders inside the checkout qualify, so the policy pack's path works out of the box. Widen
 that with `DOCRESOLVE_ALLOWED_ROOTS=/path/that/may/be/indexed` (comma-separated), or set it
-to `off` on a shared server. Offline tests:
+to `off` on a shared server. Offline tests (pytest is in the `dev` extra):
 
 ```bash
+pip install -e ".[dev]"
 python -m pytest -q demo/test_inspectable_evidence.py
 ```
 
