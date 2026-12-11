@@ -170,6 +170,13 @@ python demo/fetch_benchmarks.py
 |---|---|
 | ![Result card](https://raw.githubusercontent.com/fridayyy3000/DocResolve/main/docs/images/fig_result_card.png) | ![Reader](https://raw.githubusercontent.com/fridayyy3000/DocResolve/main/docs/images/fig_reader.png) |
 
+The same question before and after a reviewer marks the policy bulletin superseded. On the
+left the bulletin wins under the governance rule, one document against four. On the right it
+no longer competes, the four agreeing documents decide under corroboration, and a fifth value
+appears as the dissent.
+
+![Resolution panel before and after the override](https://raw.githubusercontent.com/fridayyy3000/DocResolve/main/docs/images/fig_override.png)
+
 Instead of uploading, a folder path typed in the UI is indexed in place. By default only
 folders inside the checkout qualify, so the policy pack's path works out of the box. Widen
 that with `DOCRESOLVE_ALLOWED_ROOTS=/path/that/may/be/indexed` (comma-separated), or set it
