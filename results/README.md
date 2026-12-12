@@ -9,6 +9,7 @@ tables, plus the scripts that turn them back into the LaTeX tables.
 results/
   public_benchmarks/   RAMDocs and CONFLICTS runs, 3 generators x 12 systems
   policy_pack/         the 30-question governed corpus, 6 systems
+                       weight_sweep.md: scoring-weight sensitivity, retrieval only
   extra/               diversification and latency profiles, the held-out table,
                        and the second-judge sample (see extra/README.md)
   make_tables.py       Tables 1 (main), 2 (policy pack), ablation and behaviour tables
